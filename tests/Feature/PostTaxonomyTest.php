@@ -88,3 +88,39 @@ it('counts the published posts of each category on the home page', function () {
         ->assertOk()
         ->assertSee('Tutoriels (2)');
 });
+
+it('lists the published posts of a tag by its slug', function () {
+    $tag = Tag::factory()->create(['name' => 'Laravel', 'slug' => 'laravel']);
+    $otherTag = Tag::factory()->create();
+    $published = Post::factory()->published()->create(['title' => 'Dans le tag']);
+    $draft = Post::factory()->create(['title' => 'Brouillon du tag']);
+    $elsewhere = Post::factory()->published()->create(['title' => 'Autre tag']);
+
+    $published->tags()->attach($tag);
+    $draft->tags()->attach($tag);
+    $elsewhere->tags()->attach($otherTag);
+
+    $this->get('/posts/tag/laravel')
+        ->assertOk()
+        ->assertSee('Laravel')
+        ->assertSee('Dans le tag')
+        ->assertDontSee('Brouillon du tag')
+        ->assertDontSee('Autre tag');
+});
+
+it('returns 404 for an unknown tag slug', function () {
+    $this->get('/posts/tag/inconnu')->assertNotFound();
+});
+
+it('hides tags with only drafts and counts published posts on the home page', function () {
+    $popular = Tag::factory()->create(['name' => 'Populaire']);
+    $draftOnly = Tag::factory()->create(['name' => 'Brouillon seulement']);
+
+    Post::factory(2)->published()->create()->each(fn (Post $post) => $post->tags()->attach($popular));
+    Post::factory()->create()->tags()->attach($draftOnly);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('Populaire (2)')
+        ->assertDontSee('Brouillon seulement');
+});
