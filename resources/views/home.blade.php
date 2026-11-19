@@ -11,6 +11,15 @@
         </a>
     </section>
 
+    <h2 class="text-2xl font-bold mb-4">Parcourir par catégorie</h2>
+    <ul class="mb-10 flex flex-wrap gap-3" aria-label="Catégories">
+        @foreach ($categories as $category)
+            <li>
+                <a href="{{ route('posts.category', $category) }}" class="inline-block rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:border-indigo-600 hover:text-indigo-600">{{ $category->name }} ({{ $category->posts_count }})</a>
+            </li>
+        @endforeach
+    </ul>
+
     <section class="mb-10">
         <h2 class="mb-4 text-2xl font-semibold text-gray-900">Derniers articles publiés</h2>
         <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
