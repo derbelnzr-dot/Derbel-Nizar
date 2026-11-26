@@ -3,4 +3,6 @@
     <x-nav-link route="home" label="Accueil" />
     <x-nav-link route="about" label="À propos" />
     <x-nav-link route="posts.index" label="Articles" />
+    <x-nav-link route="admin.categories.index" label="Catégories" />
+    <x-nav-link route="tags.index" label="Tags" />
 </nav>
