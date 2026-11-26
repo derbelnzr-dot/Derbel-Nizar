@@ -6,7 +6,6 @@ use App\Models\Tag;
 
 beforeEach(function () {
     $this->withoutVite();
-    app()->setLocale('fr');
 });
 
 it('renders the generic 404 page in the site layout', function () {

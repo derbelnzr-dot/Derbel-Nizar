@@ -30,14 +30,13 @@ class UpdateCategoryRequest extends FormRequest
     }
 
     /**
-     * Get the error messages for the defined validation rules.
+     * Get the custom messages for validator errors.
      *
      * @return array<string, string>
      */
     public function messages(): array
     {
         return [
-            'slug.regex' => 'Le slug ne peut contenir que des minuscules, des chiffres et des tirets.',
             'slug.unique' => 'Ce slug est déjà utilisé par une autre catégorie.',
         ];
     }

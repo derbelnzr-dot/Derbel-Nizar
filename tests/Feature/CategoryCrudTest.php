@@ -5,7 +5,6 @@ use App\Models\Post;
 
 beforeEach(function () {
     $this->withoutVite();
-    app()->setLocale('fr');
 });
 
 function categoryData(array $overrides = []): array
@@ -40,7 +39,7 @@ it('displays French validation messages', function () {
         ->post(route('admin.categories.store'), categoryData(['name' => '', 'slug' => 'Pas Un Slug']))
         ->assertOk()
         ->assertSee('Le champ nom est obligatoire.')
-        ->assertSee('Le slug ne peut contenir que des minuscules, des chiffres et des tirets.');
+        ->assertSee('Le format du champ slug est invalide.');
 });
 
 it('refuses a slug already used by another category', function () {

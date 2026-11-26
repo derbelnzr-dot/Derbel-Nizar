@@ -5,7 +5,6 @@ use App\Models\Tag;
 
 beforeEach(function () {
     $this->withoutVite();
-    app()->setLocale('fr');
 });
 
 function tagData(array $overrides = []): array
