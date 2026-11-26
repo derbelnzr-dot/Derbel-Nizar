@@ -15,6 +15,21 @@ it('renders the generic 404 page in the site layout', function () {
         ->assertSee('Mini-CMS - Atelier Framework Côté Serveur');
 });
 
+it('renders a helpful category introuvable page with available categories', function () {
+    $category = Category::factory()->create(['name' => 'Laravel avancé']);
+
+    $this->get('/posts/categorie/inconnue')
+        ->assertNotFound()
+        ->assertSee('Catégorie introuvable')
+        ->assertSee('Laravel avancé')
+        ->assertSee(route('posts.category', $category))
+        ->assertSee('Mini-CMS - Atelier Framework Côté Serveur');
+
+    $this->getJson('/posts/categorie/inconnue')
+        ->assertNotFound()
+        ->assertJsonStructure(['message']);
+});
+
 it('keeps the custom article introuvable page in the site layout', function () {
     $this->get('/posts/999')
         ->assertNotFound()
