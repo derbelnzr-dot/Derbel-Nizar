@@ -1,10 +1,11 @@
 <x-layout>
-    <x-slot:title>Site indisponible - Mini-CMS</x-slot:title>
+    <x-slot:title>Service indisponible - Mini-CMS</x-slot:title>
 
-    <x-page-header title="Site indisponible" subtitle="Le site est temporairement indisponible." />
+    <h1 class="text-3xl font-bold text-gray-900">Service momentanément indisponible</h1>
+    <p class="mt-2 mb-8 text-gray-600">Le site ne peut pas traiter cette demande pour le moment.</p>
 
-    <x-alert type="warning" title="Service indisponible" class="max-w-2xl">
-        {{ $exception->getMessage() ?: 'Veuillez réessayer dans quelques instants.' }}
+    <x-alert type="warning" title="Erreur 503" class="max-w-2xl">
+        {{ $exception->getMessage() ?: 'Le site est en maintenance. Réessayez dans quelques minutes.' }}
     </x-alert>
 
     <p class="mt-6">

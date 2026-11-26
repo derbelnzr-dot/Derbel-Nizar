@@ -27,7 +27,7 @@ it('renders the 503 page in the site layout when the site is read only', functio
 
     $this->patch(route('posts.publication', Post::factory()->create()))
         ->assertStatus(503)
-        ->assertSee('Site indisponible')
+        ->assertSee('Service momentanément indisponible')
         ->assertSee('Le site est en lecture seule.')
         ->assertSee('Mini-CMS - Atelier Framework Côté Serveur');
 });
