@@ -91,8 +91,9 @@ it('shows a success message after updating a category', function () {
         ->assertSee('Catégorie mise à jour.');
 });
 
-it('shows a success message after deleting a category', function () {
+it('shows a success message after deleting a category without deleting its posts', function () {
     $category = Category::factory()->create();
+    $post = Post::factory()->create(['category_id' => $category->id]);
 
     $this->delete(route('admin.categories.destroy', $category))
         ->assertRedirect(route('admin.categories.index'));
@@ -102,4 +103,5 @@ it('shows a success message after deleting a category', function () {
         ->assertSee('Catégorie supprimée.');
 
     $this->assertDatabaseMissing('categories', ['id' => $category->id]);
+    $this->assertDatabaseHas('posts', ['id' => $post->id, 'category_id' => null]);
 });
