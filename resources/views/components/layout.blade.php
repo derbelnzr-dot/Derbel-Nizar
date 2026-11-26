@@ -12,6 +12,12 @@
     </header>
 
     <main class="mx-auto max-w-3xl px-4 py-8">
+        @if (config('site.read_only'))
+            <x-alert type="warning" title="Site en lecture seule" class="mb-6">
+                La création et la modification des articles sont temporairement désactivées.
+            </x-alert>
+        @endif
+
         @if (session('success'))
             <x-alert type="success" class="mb-6">{{ session('success') }}</x-alert>
         @endif
