@@ -23,6 +23,6 @@ Route::middleware('writable')->group(function () {
     Route::patch('/posts/{post}/publication', [PostController::class, 'togglePublication'])->name('posts.publication');
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('categories', CategoryController::class)->except('show');
+        Route::resource('tags', TagController::class)->except('show');
     });
-    Route::resource('tags', TagController::class);
 });

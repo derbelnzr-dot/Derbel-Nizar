@@ -12,41 +12,39 @@ class TagController extends Controller
 {
     public function index(): View
     {
-        return view('tags.index', [
-            'tags' => Tag::orderBy('name')->get(),
-        ]);
+        $tags = Tag::withCount('posts')->orderBy('name')->get();
+
+        return view('admin.tags.index', compact('tags'));
     }
 
     public function create(): View
     {
-        return view('tags.create');
+        return view('admin.tags.create');
     }
 
     public function store(StoreTagRequest $request): RedirectResponse
     {
         Tag::create($request->validated());
 
-        return redirect()->route('tags.index')->with('success', 'Tag créé.');
+        return redirect()->route('admin.tags.index')->with('success', 'Tag créé.');
     }
 
     public function edit(Tag $tag): View
     {
-        return view('tags.edit', [
-            'tag' => $tag,
-        ]);
+        return view('admin.tags.edit', compact('tag'));
     }
 
     public function update(UpdateTagRequest $request, Tag $tag): RedirectResponse
     {
         $tag->update($request->validated());
 
-        return redirect()->route('tags.index')->with('success', 'Tag mis à jour.');
+        return redirect()->route('admin.tags.index')->with('success', 'Tag mis à jour.');
     }
 
     public function destroy(Tag $tag): RedirectResponse
     {
         $tag->delete();
 
-        return redirect()->route('tags.index')->with('success', 'Tag supprimé.');
+        return redirect()->route('admin.tags.index')->with('success', 'Tag supprimé.');
     }
 }

@@ -45,7 +45,7 @@ it('blocks category creation when the site is read only', function () {
 it('blocks tag creation when the site is read only', function () {
     config()->set('site.read_only', true);
 
-    $this->post(route('tags.store'), ['name' => 'Laravel', 'slug' => 'laravel'])
+    $this->post(route('admin.tags.store'), ['name' => 'Laravel', 'slug' => 'laravel'])
         ->assertStatus(503);
 
     expect(Tag::count())->toBe(0);
