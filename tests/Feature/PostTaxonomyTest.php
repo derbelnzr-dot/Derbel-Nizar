@@ -3,9 +3,11 @@
 use App\Models\Category;
 use App\Models\Post;
 use App\Models\Tag;
+use App\Models\User;
 
 beforeEach(function () {
     $this->withoutVite();
+    $this->actingAs(User::factory()->create());
 });
 
 function taxonomyPostData(array $overrides = []): array
@@ -33,7 +35,7 @@ it('stores the category and the tags chosen in the form', function () {
 });
 
 it('replaces the tags on update with sync', function () {
-    $post = Post::factory()->create(['slug' => 'article-classe']);
+    $post = Post::factory()->for(auth()->user())->create(['slug' => 'article-classe']);
     [$old, $kept, $new] = Tag::factory(3)->create()->all();
     $post->tags()->attach([$old->id, $kept->id]);
 
@@ -46,7 +48,7 @@ it('replaces the tags on update with sync', function () {
 });
 
 it('removes every tag when no box is checked', function () {
-    $post = Post::factory()->create(['slug' => 'article-classe']);
+    $post = Post::factory()->for(auth()->user())->create(['slug' => 'article-classe']);
     $post->tags()->attach(Tag::factory(2)->create());
 
     $this->put(route('posts.update', $post), taxonomyPostData())

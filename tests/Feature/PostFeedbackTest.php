@@ -1,9 +1,11 @@
 <?php
 
 use App\Models\Post;
+use App\Models\User;
 
 beforeEach(function () {
     $this->withoutVite();
+    $this->actingAs(User::factory()->create());
 });
 
 function feedbackPostData(array $overrides = []): array
@@ -29,7 +31,7 @@ it('shows a success message after creating a post', function () {
 });
 
 it('shows a success message after updating a post', function () {
-    $post = Post::factory()->create();
+    $post = Post::factory()->for(auth()->user())->create();
 
     $this->put(route('posts.update', $post), feedbackPostData(['slug' => $post->slug]))
         ->assertRedirect(route('posts.show', $post));
@@ -40,7 +42,7 @@ it('shows a success message after updating a post', function () {
 });
 
 it('shows a success message after deleting a post', function () {
-    $post = Post::factory()->create();
+    $post = Post::factory()->for(auth()->user())->create();
 
     $this->delete(route('posts.destroy', $post))
         ->assertRedirect(route('posts.index'));
@@ -51,7 +53,7 @@ it('shows a success message after deleting a post', function () {
 });
 
 it('shows a success message after changing publication', function () {
-    $post = Post::factory()->create();
+    $post = Post::factory()->for(auth()->user())->create();
 
     $this->patch(route('posts.publication', $post))
         ->assertRedirect(route('posts.show', $post));

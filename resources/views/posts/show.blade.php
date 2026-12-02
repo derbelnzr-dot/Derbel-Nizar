@@ -29,27 +29,33 @@
 
         <div class="text-gray-800 leading-relaxed whitespace-pre-line">{{ $post->body }}</div>
 
-        <div class="mt-8 flex flex-wrap items-start gap-4">
-            <a href="{{ route('posts.edit', $post) }}" class="rounded-md border border-indigo-600 px-4 py-2 text-sm font-medium text-indigo-600 hover:bg-indigo-50">Modifier</a>
+        @canany(['update', 'delete'], $post)
+            <div class="mt-8 flex flex-wrap items-start gap-4">
+                @can('update', $post)
+                    <a href="{{ route('posts.edit', $post) }}" class="rounded-md border border-indigo-600 px-4 py-2 text-sm font-medium text-indigo-600 hover:bg-indigo-50">Modifier</a>
 
-            <form method="POST" action="{{ route('posts.publication', $post) }}">
-                @csrf
-                @method('PATCH')
-                <button type="submit" class="rounded-md border border-gray-600 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">{{ $post->is_published ? 'Dépublier' : 'Publier' }}</button>
-            </form>
+                    <form method="POST" action="{{ route('posts.publication', $post) }}">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="rounded-md border border-gray-600 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">{{ $post->is_published ? 'Dépublier' : 'Publier' }}</button>
+                    </form>
+                @endcan
 
-            <details>
-                <summary class="cursor-pointer rounded-md border border-red-600 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Supprimer</summary>
+                @can('delete', $post)
+                    <details>
+                        <summary class="cursor-pointer rounded-md border border-red-600 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Supprimer</summary>
 
-                <form method="POST" action="{{ route('posts.destroy', $post) }}" class="mt-3 rounded-md border border-red-200 bg-red-50 p-4">
-                    @csrf
-                    @method('DELETE')
+                        <form method="POST" action="{{ route('posts.destroy', $post) }}" class="mt-3 rounded-md border border-red-200 bg-red-50 p-4">
+                            @csrf
+                            @method('DELETE')
 
-                    <p class="mb-3 text-sm text-red-900">Cette action est définitive : l'article sera effacé de la base.</p>
-                    <button type="submit" class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">Confirmer la suppression</button>
-                </form>
-            </details>
-        </div>
+                            <p class="mb-3 text-sm text-red-900">Cette action est définitive : l'article sera effacé de la base.</p>
+                            <button type="submit" class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">Confirmer la suppression</button>
+                        </form>
+                    </details>
+                @endcan
+            </div>
+        @endcanany>
     </article>
 
     @if ($related->isNotEmpty())

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Post;
+use App\Models\User;
 
 beforeEach(function () {
     $this->withoutVite();
@@ -45,7 +46,8 @@ it('returns 404 for an unknown post', function () {
 });
 
 it('shows the create form', function () {
-    $this->get(route('posts.create'))
+    $this->actingAs(User::factory()->create())
+        ->get(route('posts.create'))
         ->assertOk()
         ->assertSee('Nouvel article');
 });
@@ -74,13 +76,14 @@ it('shows only published latest posts on home', function () {
 });
 
 it('can create a post', function () {
-    $this->post(route('posts.store'), [
-        'title' => 'Nouveau',
-        'slug' => 'nouveau',
-        'body' => 'Contenu suffisamment long pour passer la validation',
-        'excerpt' => 'Extrait',
-        'is_published' => '1',
-    ])->assertRedirect();
+    $this->actingAs(User::factory()->create())
+        ->post(route('posts.store'), [
+            'title' => 'Nouveau',
+            'slug' => 'nouveau',
+            'body' => 'Contenu suffisamment long pour passer la validation',
+            'excerpt' => 'Extrait',
+            'is_published' => '1',
+        ])->assertRedirect();
 
     $this->assertDatabaseHas('posts', [
         'title' => 'Nouveau',
@@ -89,21 +92,24 @@ it('can create a post', function () {
 });
 
 it('can update a post', function () {
+    $user = User::factory()->create();
     $post = Post::create([
         'title' => 'Ancien',
         'slug' => 'ancien',
         'body' => 'Corps suffisamment long pour passer la validation',
         'is_published' => true,
         'published_at' => now(),
+        'user_id' => $user->id,
     ]);
 
-    $this->put(route('posts.update', $post), [
-        'title' => 'Modifié',
-        'slug' => 'modifie',
-        'body' => 'Corps modifié suffisamment long pour passer la validation',
-        'excerpt' => null,
-        'is_published' => '0',
-    ])->assertRedirect();
+    $this->actingAs($user)
+        ->put(route('posts.update', $post), [
+            'title' => 'Modifié',
+            'slug' => 'modifie',
+            'body' => 'Corps modifié suffisamment long pour passer la validation',
+            'excerpt' => null,
+            'is_published' => '0',
+        ])->assertRedirect();
 
     $this->assertDatabaseHas('posts', [
         'id' => $post->id,
@@ -113,15 +119,18 @@ it('can update a post', function () {
 });
 
 it('can delete a post', function () {
+    $user = User::factory()->create();
     $post = Post::create([
         'title' => 'À supprimer',
         'slug' => 'a-supprimer',
         'body' => 'Corps',
         'is_published' => true,
         'published_at' => now(),
+        'user_id' => $user->id,
     ]);
 
-    $this->delete(route('posts.destroy', $post))->assertRedirect();
+    $this->actingAs($user)
+        ->delete(route('posts.destroy', $post))->assertRedirect();
 
     $this->assertDatabaseMissing('posts', [
         'id' => $post->id,

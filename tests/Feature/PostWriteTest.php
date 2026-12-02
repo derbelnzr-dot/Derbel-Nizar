@@ -1,9 +1,11 @@
 <?php
 
 use App\Models\Post;
+use App\Models\User;
 
 beforeEach(function () {
     $this->withoutVite();
+    $this->actingAs(User::factory()->create());
 });
 
 function postData(array $overrides = []): array
@@ -36,7 +38,7 @@ it('does not create a post without a title', function () {
 });
 
 it('shows the edit form with the current values', function () {
-    $post = Post::create(postData(['title' => 'Titre initial']));
+    $post = Post::create(postData(['title' => 'Titre initial', 'user_id' => auth()->id()]));
 
     $this->get(route('posts.edit', $post))
         ->assertOk()
@@ -44,7 +46,7 @@ it('shows the edit form with the current values', function () {
 });
 
 it('updates a post and keeps its own slug', function () {
-    $post = Post::create(postData());
+    $post = Post::create(postData(['user_id' => auth()->id()]));
 
     $this->put(route('posts.update', $post), postData(['title' => 'Titre modifie']))
         ->assertRedirect(route('posts.show', $post));
@@ -58,7 +60,7 @@ it('updates a post and keeps its own slug', function () {
 
 it('refuses the slug of another post', function () {
     Post::create(postData(['slug' => 'slug-deja-pris']));
-    $post = Post::create(postData());
+    $post = Post::create(postData(['user_id' => auth()->id()]));
 
     $this->put(route('posts.update', $post), postData(['slug' => 'slug-deja-pris']))
         ->assertRedirect();
@@ -70,7 +72,7 @@ it('refuses the slug of another post', function () {
 });
 
 it('deletes a post', function () {
-    $post = Post::create(postData());
+    $post = Post::create(postData(['user_id' => auth()->id()]));
 
     $this->delete(route('posts.destroy', $post))
         ->assertRedirect(route('posts.index'));
