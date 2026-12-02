@@ -11,6 +11,8 @@
         @endauth
         @can('manage-categories')
             <x-nav-link route="admin.categories.index" label="Catégories" />
+        @endcan
+        @can('manage-tags')
             <x-nav-link route="admin.tags.index" label="Tags" />
         @endcan
 
