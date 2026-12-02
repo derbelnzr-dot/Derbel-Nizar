@@ -1,58 +1,121 @@
 # Mini-CMS
 
-Mini-CMS est le projet fil rouge de l'Atelier Framework Côté Serveur (Laravel 13).
+## Description
 
-## État actuel (tag lab-07)
+Mini-CMS est une application web et une API REST construite avec **Laravel 13**. Le projet combine un site public de consultation d'articles, un back-office de gestion réservé aux auteurs et administrateurs, ainsi qu'une API JSON protégée par **Laravel Sanctum**.
 
-- API JSON en lecture seule, installée avec `php artisan install:api` (Sanctum installé ; les jetons arrivent en session 14).
-- `GET /api/posts` : articles publiés, paginés (`?per_page=` de 1 à 50, 5 par défaut), avec auteur et catégorie.
-- `GET /api/posts/{post}` : un article publié ; un brouillon renvoie 403 et un numéro inconnu 404, en JSON.
-- Réponses mises en forme par `PostResource` et `CategoryResource` : ni e-mail ni rôle des auteurs, dates ISO 8601.
-- Testée avec Postman et `curl.exe -H "Accept: application/json"`.
+## Fonctionnalités
 
-## Données de démonstration
+- **Site public** : accueil, liste paginée des articles publiés, filtrage par catégorie, par tag et par année d'archive, affichage détaillé d'un article avec articles associés.
+- **Authentification web** : inscription, connexion et déconnexion manuelles (`/inscription`, `/connexion`, `/deconnexion`) avec gestion des rôles `author` et `admin`.
+- **Autorisations et back-office** : gestion de ses articles (`/mes-articles`, publication/dépublication, création, édition, suppression encadrées par `PostPolicy`), gestion des catégories et des tags par les administrateurs (`/admin/categories`, `/admin/tags` via Gates et middleware `admin`), et gestion des rôles utilisateurs (`/admin/utilisateurs`).
+- **API REST JSON** :
+  - Consultation des articles publiés (`GET /api/posts` avec pagination `?per_page=`, filtres `?category=` et `?tag=`), détail d'un article (`GET /api/posts/{post}`), liste et détail des catégories (`/api/categories`) et des tags (`/api/tags`) avec compteur `posts_count` d'articles publiés.
+  - Authentification par jetons Sanctum (`POST /api/login`, `GET /api/user`, `POST /api/logout`).
+  - Création, modification et suppression d'articles (`POST`, `PUT/PATCH`, `DELETE /api/posts`) réutilisant les mêmes Form Requests et la même `PostPolicy` que le site web.
+  - Collection Postman exportée sans secret dans `docs/postman/mini-cms.postman_collection.json`.
+- **Qualité et tests** : suite de tests automatisés **Pest** couvrant le site, les autorisations et l'API (`ApiReadTest`, `ApiWriteTest`, `TagApiTest`), et détection stricte des requêtes N+1 via `Model::preventLazyLoading(! app()->isProduction())`.
 
-Après un clone, reconstruire la base avec `php artisan migrate:fresh --seed`. Attention : cette commande vide la base avant de la remplir.
+## Installation
 
-## Routes disponibles
+### Bash
 
-| Méthode | URI | Nom | Action |
+```bash
+git clone https://github.com/derbelnzr-dot/Derbel-Nizar.git mini-cms
+cd mini-cms
+composer install
+npm install
+npm run build
+cp .env.example .env
+touch database/database.sqlite
+php artisan key:generate
+php artisan migrate:fresh --seed
+php artisan test
+composer run dev
+```
+
+### PowerShell
+
+```powershell
+git clone https://github.com/derbelnzr-dot/Derbel-Nizar.git mini-cms
+cd mini-cms
+composer install
+npm install
+npm run build
+copy .env.example .env
+New-Item -ItemType File -Force database\database.sqlite
+php artisan key:generate
+php artisan migrate:fresh --seed
+php artisan test
+composer run dev
+```
+
+> Remarque : `npm run build` doit être exécuté avant `php artisan test` afin que les vues utilisant `@vite` disposent des assets compilés. La commande `php artisan migrate:fresh --seed` réinitialise la base SQLite et la remplit avec les données de démonstration.
+
+## Comptes de test
+
+Le seeder (`DatabaseSeeder`) crée les comptes suivants (mot de passe identique pour tous : `password`) :
+
+| Rôle | Nom | E-mail | Mot de passe |
 |---|---|---|---|
-| GET | `/` | `home` | `PageController@home` |
-| GET | `/a-propos` | `about` | `PageController@about` |
-| GET | `/heure` | `time` | `PageController@time` |
-| GET | `/posts` | `posts.index` | `PostController@index` |
-| GET | `/posts/archive/{year}` | `posts.archive` | `PostController@archive` |
-| GET | `/posts/categorie/{category:slug}` | `posts.category` | `PostController@byCategory` |
-| GET | `/posts/tag/{tag:slug}` | `posts.tag` | `PostController@byTag` |
-| GET | `/posts/create` | `posts.create` | `PostController@create` |
-| POST | `/posts` | `posts.store` | `PostController@store` |
-| GET | `/posts/{post}` | `posts.show` | `PostController@show` |
-| GET | `/posts/{post}/edit` | `posts.edit` | `PostController@edit` |
-| PUT | `/posts/{post}` | `posts.update` | `PostController@update` |
-| DELETE | `/posts/{post}` | `posts.destroy` | `PostController@destroy` |
-| PATCH | `/posts/{post}/publication` | `posts.publication` | `PostController@togglePublication` |
-| GET | `/admin/categories` | `admin.categories.index` | `CategoryController@index` |
-| GET | `/admin/categories/create` | `admin.categories.create` | `CategoryController@create` |
-| POST | `/admin/categories` | `admin.categories.store` | `CategoryController@store` |
-| GET | `/admin/categories/{category}/edit` | `admin.categories.edit` | `CategoryController@edit` |
-| PUT | `/admin/categories/{category}` | `admin.categories.update` | `CategoryController@update` |
-| DELETE | `/admin/categories/{category}` | `admin.categories.destroy` | `CategoryController@destroy` |
-| GET | `/admin/tags` | `admin.tags.index` | `TagController@index` |
-| GET | `/admin/tags/create` | `admin.tags.create` | `TagController@create` |
-| POST | `/admin/tags` | `admin.tags.store` | `TagController@store` |
-| GET | `/admin/tags/{tag}/edit` | `admin.tags.edit` | `TagController@edit` |
-| PUT | `/admin/tags/{tag}` | `admin.tags.update` | `TagController@update` |
-| DELETE | `/admin/tags/{tag}` | `admin.tags.destroy` | `TagController@destroy` |
-| GET | `/admin/utilisateurs` | `admin.users.index` | `Admin\UserController@index` |
-| PATCH | `/admin/utilisateurs/{user}/role` | `admin.users.role` | `Admin\UserController@updateRole` |
-| GET | `/api/posts` | `api.posts.index` | `Api\PostController@index` |
-| GET | `/api/posts/{post}` | `api.posts.show` | `Api\PostController@show` |
-| GET | `/inscription` | `register` | `Auth\RegisterController@create` |
-| POST | `/inscription` | `register.store` | `Auth\RegisterController@store` |
-| GET | `/connexion` | `login` | `Auth\LoginController@create` |
-| POST | `/connexion` | `login.store` | `Auth\LoginController@store` |
-| POST | `/deconnexion` | `logout` | `Auth\LoginController@destroy` |
+| `admin` | Test User | `test@example.com` | `password` |
+| `author` | 2 comptes générés aléatoirement | Générés par `UserFactory` | `password` |
+
+Pour afficher l'e-mail d'un compte auteur généré :
+
+```powershell
+php artisan tinker --execute="echo App\Models\User::where('role', 'author')->value('email');"
+```
+
+Vous pouvez aussi créer un nouveau compte auteur directement depuis `/inscription`.
+
+## API
+
+Toutes les requêtes API doivent inclure l'en-tête `Accept: application/json`.
+
+### Endpoints
+
+| Méthode | URI | Nom | Action | Accès |
+|---|---|---|---|---|
+| GET | `/api/posts` | `api.posts.index` | `Api\PostController@index` | Public (`?per_page=`, `?category=`, `?tag=`) |
+| GET | `/api/posts/{post}` | `api.posts.show` | `Api\PostController@show` | Public (publié) / Auteur ou Admin (brouillon) |
+| GET | `/api/categories` | `api.categories.index` | `Api\CategoryController@index` | Public |
+| GET | `/api/categories/{category}` | `api.categories.show` | `Api\CategoryController@show` | Public |
+| GET | `/api/tags` | `api.tags.index` | `Api\TagController@index` | Public |
+| GET | `/api/tags/{tag}` | `api.tags.show` | `Api\TagController@show` | Public |
+| POST | `/api/login` | `api.login` | `Api\AuthController@login` | Public |
+| GET | `/api/user` | — | Closure | `auth:sanctum` |
+| POST | `/api/logout` | `api.logout` | `Api\AuthController@logout` | `auth:sanctum` |
+| POST | `/api/posts` | `api.posts.store` | `Api\PostController@store` | `auth:sanctum` |
+| PUT/PATCH | `/api/posts/{post}` | `api.posts.update` | `Api\PostController@update` | `auth:sanctum` + `PostPolicy` |
+| DELETE | `/api/posts/{post}` | `api.posts.destroy` | `Api\PostController@destroy` | `auth:sanctum` + `PostPolicy` |
+
+### Authentification par jeton
+
+1. Envoyez une requête `POST /api/login` avec un corps JSON contenant `email` et `password`.
+2. En cas de succès, l'API renvoie `201 Created` avec un objet JSON contenant `token` et `token_type: "Bearer"`. Ce jeton n'est affiché qu'une seule fois (seule son empreinte est stockée dans `personal_access_tokens`).
+3. Pour les routes protégées, passez le jeton dans l'en-tête HTTP :
+   ```text
+   Authorization: Bearer VOTRE_JETON
+   ```
+4. Pour révoquer le jeton utilisé par la requête courante, appelez `POST /api/logout` avec ce même jeton (`204 No Content`). Les éventuels autres jetons du compte restent valides.
+
+### Codes d'erreur
+
+| Code HTTP | Signification | Exemple de déclenchement |
+|---|---|---|
+| `401 Unauthorized` | Jeton absent, invalide ou révoqué | Appel à `POST /api/posts`, `GET /api/user` ou `POST /api/logout` sans jeton valide (`{"message": "Unauthenticated."}`) |
+| `403 Forbidden` | Action interdite par la politique d'accès (`PostPolicy`) | Lecture d'un brouillon tiers ou modification/suppression d'un article appartenant à un autre auteur (`{"message": "This action is unauthorized."}`) |
+| `404 Not Found` | Ressource introuvable | Identifiant inexistant sur `/api/posts/{post}`, `/api/categories/{category}` ou `/api/tags/{tag}` |
+| `422 Unprocessable Entity` | Erreur de validation (messages en français) | Paramètre invalide (`?category=inexistante`), identifiants incorrects ou champ manquant/dupliqué lors d'un `POST`/`PUT` |
+
+### Exemple curl.exe
+
+```powershell
+curl.exe -X POST -H "Accept: application/json" -H "Authorization: Bearer VOTRE_JETON" http://localhost:8000/api/logout
+```
+
+Remplacez `VOTRE_JETON` par un jeton obtenu via `POST /api/login` : la commande ne retourne aucun corps en cas de succès (`204 No Content`).
 
 ## Captures d'écran
 
@@ -122,19 +185,22 @@ Back-office des catégories et des tags, messages de validation en français, pa
 
 ![Postman : réponse 422 de GET /api/posts?per_page=500, avec le message en français](screenshots/s13-postman-422.png)
 
-## Comparaison avec le starter kit Livewire
+### Session 14
 
-| Critère | Mini-CMS (authentification manuelle) | Starter kit Livewire |
-|---|---|---|
-| Routes d'authentification | `routes/web.php` : `/inscription`, `/connexion`, `/deconnexion` (+ `/mes-articles`) | Enregistrées par Fortify depuis son paquet ; absentes de `routes/web.php` |
-| Inscription | `app/Http/Controllers/Auth/RegisterController.php`, `app/Http/Requests/RegisterRequest.php`, `resources/views/auth/register.blade.php` | `app/Actions/Fortify/CreateNewUser.php` (`Validator::make` puis `User::create`) et `resources/views/pages/auth/register.blade.php` |
-| Connexion | `app/Http/Controllers/Auth/LoginController.php@store` (`Auth::attempt`, `regenerate`), `app/Http/Requests/LoginRequest.php`, `resources/views/auth/login.blade.php` | Contrôleur de Fortify et `resources/views/pages/auth/login.blade.php` |
-| Déconnexion | `app/Http/Controllers/Auth/LoginController.php@destroy` (`logout`, `invalidate`, `regenerateToken`) | Route `logout` de Fortify ; mêmes trois opérations dans `app/Livewire/Actions/Logout.php` |
-| Limitation des tentatives | Aucune | 5 tentatives par minute par e-mail et adresse IP (`app/Providers/FortifyServiceProvider.php`) |
-| Mot de passe oublié | Absent | `Features::resetPasswords()` dans `config/fortify.php` |
-| Vérification de l'e-mail | Absente | `Features::emailVerification()`, `MustVerifyEmail` sur `User`, middleware `verified` sur `/dashboard` |
-| Double authentification | Absente | `Features::twoFactorAuthentication()` et `Features::passkeys()` |
-| Rôles et autorisations | Colonne `role`, `User::isAdmin()`, Gates `manage-categories`/`manage-tags`, `PostPolicy`, middleware `admin`, `@can` dans les vues | Aucun : à écrire soi-même |
-| Tests | Pest : `AuthTest`, `AuthorizationTest`, `AdminAccessTest`, `PostVisibilityTest` (+ tests existants) | 10 fichiers dans `tests/Feature` (Auth, Settings, Dashboard) ; écrits avec PHPUnit dans le dépôt |
+![Postman : POST /api/posts avec un jeton Bearer, onglet Body, réponse 201 Created](screenshots/s14-postman-201.png)
 
-Ce que je garderais du kit dans un vrai projet : la limitation des tentatives de connexion et la vérification d'e-mail, car elles renforcent la sécurité sans alourdir la logique métier. Je garderais aussi la structure testée des flux d'authentification, tout en conservant nos Gates/Policies pour les autorisations métier.
+![Postman : PUT sur l'article d'un autre auteur, réponse 403](screenshots/s14-postman-403.png)
+
+## Choix d'architecture
+
+### Pourquoi les écritures de l'API passent par PostPolicy
+
+Centraliser les permissions dans `PostPolicy` (appelée directement via `Gate::authorize` ou via `authorize()` dans `StorePostRequest` et `UpdatePostRequest`) garantit qu'une seule source de vérité contrôle qui peut voir un brouillon, créer, modifier ou supprimer un article. Si une règle évolue — par exemple autoriser un nouveau rôle ou restreindre une action —, le site web et l'API restent automatiquement alignés, sans risque de créer une brèche où l'API contournerait les droits vérifiés sur l'interface web. De plus, placer l'autorisation dans `authorize()` permet de rejeter une requête interdite en `403` avant même d'exécuter les règles de validation `422`.
+
+### Pourquoi preventLazyLoading est activé
+
+En environnement local et de test (`! app()->isProduction()`), `Model::preventLazyLoading()` transforme chaque chargement paresseux involontaire en exception immédiate. Lorsqu'une vue Blade ou une `JsonResource` accède à une relation dans une boucle sans chargement anticipé (`with()` / `load()`), cela provoque des requêtes SQL en cascade (problème N+1) qui passent souvent inaperçues sur un petit jeu de données. L'activer en développement force à déclarer explicitement les relations nécessaires dans les contrôleurs, tout en le laissant désactivé en production pour ne pas interrompre le service face à un oubli ponctuel.
+
+### Pourquoi l'API utilise des jetons et non la session
+
+Les routes du groupe `api` sont sans état (*stateless*) : elles ne maintiennent ni session serveur ni cookie CSRF, afin de pouvoir être consommées facilement par n'importe quel client HTTP (application mobile, script CLI, Postman ou front-end séparé). À chaque requête protégée, le client prouve son identité en présentant un jeton Bearer dans l'en-tête `Authorization`, que Sanctum compare via son empreinte en base. Cette approche permet aussi de révoquer un jeton précis via `/api/logout` (`currentAccessToken()->delete()`) sans déconnecter les autres appareils de l'utilisateur.
