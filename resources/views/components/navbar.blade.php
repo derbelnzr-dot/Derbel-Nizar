@@ -15,6 +15,9 @@
         @can('manage-tags')
             <x-nav-link route="admin.tags.index" label="Tags" />
         @endcan
+        @if (auth()->user()?->isAdmin())
+            <x-nav-link route="admin.users.index" label="Utilisateurs" />
+        @endif
 
         <div class="ml-auto flex flex-wrap items-center gap-2">
             @auth
